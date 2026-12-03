@@ -53,9 +53,8 @@ EXT_DIR  <- "data/external"
 HUB_DIR  <- "results/phaseK1_6_hub_overlap_k30"
 CPSS_DIR <- "results/phase4_cpss_RULEFIX"   # rev b run of record (plan D2b)
 E8_DIR   <- "results/phase8_transportability"
-OUT_DIR  <- "results/phaseK1_6_7_hub_survival_k30"
-
-K_VALUES <- c(8, 16, 30, 40)  
+OUT_DIR  <- "results/phaseK1_6_7_hub_survival_k30_kgrid2"   # new folder; old run kept
+K_VALUES <- c(10, 20, 30, 50)                          # match K1.6.4
 N_RANDOM  <- 1000
 SEED      <- 42
 AGE_FLOOR <- "per cohort: TCGA 0.565, ORIEN 0.551, GSE41613 0.518, GSE42743 0.571"
@@ -70,7 +69,7 @@ sink(log_con, split = TRUE); sink(log_con, type = "message")
 
 cat("Phase K1.6.7: hub-gene survival association\n")
 cat("Started:", format(Sys.time()), "\n")
-cat("Set sizes:", paste(SIZES, collapse = ", "), "| random draws:", N_RANDOM, "\n\n")
+cat("k values:", paste(K_VALUES, collapse = ", "), "| random draws:", N_RANDOM, "\n\n")
 set.seed(SEED)
 
 # ==============================================================================
@@ -182,6 +181,10 @@ for (nm in names(sets)) {
 }
 obs <- bind_rows(obs)
 print(as.data.frame(obs), row.names = FALSE, digits = 3)
+k30 <- obs[obs$set == "hub_k30", ]
+stopifnot(k30$n == 247,
+          abs(k30$rho_dev_ext - 0.4674) < 1e-3,
+          abs(k30$med_abs_dev - 0.0455) < 1e-3)
 
 # ---- random-set null --------------------------------------------------------
 cat("\n--- Random-set null (Venet et al. 2011):", N_RANDOM, "draws per size ---\n")
